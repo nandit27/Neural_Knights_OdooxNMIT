@@ -21,17 +21,11 @@ router.post(
   ],
   async (req, res) => {
     try {
-      const errors = validationResult(req);
-      if (!errors.isEmpty()) {
-        return res.status(400).json({
-          success: false,
-          message: "Validation errors",
-          errors: errors.array(),
-        });
-      }
+      console.log("Processing checkout request");
+      
 
       const { shippingAddress, paymentMethod = "cash", notes } = req.body;
-
+      console.log("Checkout request body:", req.body);
       // Get user from auth middleware
       const user = req.user;
 
@@ -43,7 +37,7 @@ router.post(
           message: "Cart is empty",
         });
       }
-
+      
       // Validate cart items and group by seller
       const sellerGroups = new Map();
       const unavailableItems = [];
@@ -109,7 +103,8 @@ router.post(
 
       // Create separate purchases for each seller
       const purchases = [];
-
+      console.log("Processing checkout for user:", user._id);
+      console.log("Seller groups:", sellerGroups);
       for (const [sellerId, sellerGroup] of sellerGroups) {
         const purchase = new Purchase({
           buyer: user._id,
@@ -131,7 +126,7 @@ router.post(
             },
           ],
         });
-
+        console.log("Creating purchase:", purchase);
         await purchase.save();
         purchases.push(purchase);
 
@@ -168,7 +163,7 @@ router.post(
 );
 
 // GET /api/purchases - Get user's purchases (as buyer)
-router.get("/", requireAuth, async (req, res) => {
+router.get("/", auth, async (req, res) => {
   try {
     const { page = 1, limit = 10, status } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
@@ -213,7 +208,7 @@ router.get("/", requireAuth, async (req, res) => {
 });
 
 // GET /api/purchases/sales - Get user's sales (as seller)
-router.get("/sales", requireAuth, async (req, res) => {
+router.get("/sales", auth, async (req, res) => {
   try {
     const { page = 1, limit = 10, status } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
@@ -258,7 +253,7 @@ router.get("/sales", requireAuth, async (req, res) => {
 });
 
 // GET /api/purchases/:id - Get single purchase details
-router.get("/:id", requireAuth, async (req, res) => {
+router.get("/:id", auth, async (req, res) => {
   try {
     // User is already authenticated and available in req.user
     const user = req.user;
@@ -306,7 +301,7 @@ router.get("/:id", requireAuth, async (req, res) => {
 router.put(
   "/:id/status",
   [
-    requireAuth,
+    auth,
     body("status").isIn([
       "confirmed",
       "processing",
@@ -392,7 +387,7 @@ router.put(
 router.post(
   "/:id/rate",
   [
-    requireAuth,
+    auth,
     body("score")
       .isInt({ min: 1, max: 5 })
       .withMessage("Score must be between 1 and 5"),
@@ -493,7 +488,7 @@ router.post(
 router.post(
   "/:id/dispute",
   [
-    requireAuth,
+    auth,
     body("reason").isString().notEmpty().withMessage("Reason is required"),
     body("description")
       .isString()
@@ -569,7 +564,7 @@ router.post(
 );
 
 // GET /api/purchases/stats - Get purchase statistics for user
-router.get("/stats/summary", requireAuth, async (req, res) => {
+router.get("/stats/summary", auth, async (req, res) => {
   try {
     // User is already authenticated and available in req.user
     const user = req.user;

@@ -110,7 +110,7 @@ const CartPage = () => {
       setSelectedItems((prev) => {
         const updated = { ...prev };
         delete updated[productId];
-        return updated;
+        return updated; 
       });
       toast.success("Item removed from cart!");
     } catch (err) {
@@ -189,7 +189,7 @@ const CartPage = () => {
           price: item.price,
         })),
         totalAmount: getSelectedTotal(),
-        paymentMethod: "stripe", // Default payment method
+        paymentMethod: "card", // Use valid payment method
       };
 
       const result = await purchasesAPI.checkout(checkoutData);

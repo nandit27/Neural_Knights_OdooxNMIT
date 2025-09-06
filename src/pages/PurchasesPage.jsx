@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "sonner";
 import {
@@ -81,19 +81,19 @@ const PurchasesPage = () => {
           sortOrder,
         });
 
-        setPurchases(response.purchases || []);
-        setFilteredPurchases(response.purchases || []);
+        setPurchases(response.data || []);
+        setFilteredPurchases(response.data || []);
 
         // Calculate stats
-        const totalPurchases = response.purchases?.length || 0;
+        const totalPurchases = response.data?.length || 0;
         const totalSpent =
-          response.purchases?.reduce((sum, p) => sum + p.totalAmount, 0) || 0;
+          response.data?.reduce((sum, p) => sum + p.totalAmount, 0) || 0;
         const pendingOrders =
-          response.purchases?.filter((p) =>
+          response.data?.filter((p) =>
             ["pending", "processing", "shipped"].includes(p.status),
           )?.length || 0;
         const completedOrders =
-          response.purchases?.filter((p) => p.status === "delivered")?.length ||
+          response.data?.filter((p) => p.status === "delivered")?.length ||
           0;
 
         setStats({
